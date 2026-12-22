@@ -23,26 +23,91 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
-            android:text="AI Model (BYOM), Telegram Bot Bridge va Xavfsizlik"
+            android:text="AI API Kalit va Telegram ilovasiga ulash markazi (v1.2.0)"
             android:textColor="@color/text_secondary"
             android:textSize="13sp" />
 
-        <!-- AI Model Provider Card -->
+        <!-- Live Connection Summary Strip -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="12dp"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tv_badge_ai_status"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="6dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_elevated"
+                android:gravity="center"
+                android:paddingVertical="10dp"
+                android:text="AI: Mahalliy"
+                android:textColor="@color/accent_amber"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tv_badge_tg_status"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_elevated"
+                android:gravity="center"
+                android:paddingVertical="10dp"
+                android:text="Telegram: Ulanmagan"
+                android:textColor="@color/text_muted"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- AI Model Provider & API Key Card -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
             android:background="@drawable/bg_card"
             android:orientation="vertical"
             android:padding="16dp">
 
-            <TextView
-                android:layout_width="wrap_content"
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="AI MODEL PROVAYDERI"
-                android:textColor="@color/accent_telegram"
-                android:textSize="11sp"
-                android:textStyle="bold" />
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="1. AI API KALIT (GEMINI / OPENAI / GROQ)"
+                    android:textColor="@color/accent_telegram"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/btn_get_api_key"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_chip_soft"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="4dp"
+                    android:text="🔑 Kalit olish"
+                    android:textColor="@color/accent_telegram"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tv_provider_hint"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="Tavsiya: Google Gemini API bepul va tez ishlaydi (aistudio.google.com/apikey)."
+                android:textColor="@color/text_secondary"
+                android:textSize="12sp" />
 
             <Spinner
                 android:id="@+id/spinner_provider"
@@ -56,22 +121,53 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:text="API Kalit (ixtiyoriy — Mahalliy rejim bepul)"
+                android:text="API Kalit"
                 android:textColor="@color/text_secondary"
                 android:textSize="12sp" />
 
-            <EditText
-                android:id="@+id/et_api_key"
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="46dp"
                 android:layout_marginTop="4dp"
                 android:background="@drawable/bg_input_pill"
-                android:hint="sk-... yoki AIza..."
-                android:inputType="textPassword"
-                android:paddingHorizontal="14dp"
-                android:textColor="@color/text_primary"
-                android:textColorHint="@color/text_muted"
-                android:textSize="14sp" />
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="14dp"
+                android:paddingEnd="8dp">
+
+                <EditText
+                    android:id="@+id/et_api_key"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:background="@null"
+                    android:hint="AIza... yoki sk-..."
+                    android:inputType="textPassword"
+                    android:singleLine="true"
+                    android:textColor="@color/text_primary"
+                    android:textColorHint="@color/text_muted"
+                    android:textSize="13.5sp" />
+
+                <TextView
+                    android:id="@+id/btn_toggle_api_vis"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:paddingHorizontal="8dp"
+                    android:paddingVertical="6dp"
+                    android:text="👁"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/btn_paste_api_key"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_chip_soft"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="5dp"
+                    android:text="Joylashtirish"
+                    android:textColor="@color/accent_telegram"
+                    android:textSize="11sp" />
+            </LinearLayout>
 
             <TextView
                 android:layout_width="wrap_content"
@@ -124,7 +220,7 @@
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btn_save_llm"
                     android:layout_width="0dp"
-                    android:layout_height="42dp"
+                    android:layout_height="44dp"
                     android:layout_marginEnd="6dp"
                     android:layout_weight="1"
                     android:text="Saqlash"
@@ -134,7 +230,7 @@
                     android:id="@+id/btn_test_llm"
                     style="@style/Widget.Material3.Button.OutlinedButton"
                     android:layout_width="0dp"
-                    android:layout_height="42dp"
+                    android:layout_height="44dp"
                     android:layout_marginStart="6dp"
                     android:layout_weight="1"
                     android:text="Tekshirish"
@@ -145,13 +241,15 @@
                 android:id="@+id/tv_llm_test_result"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/bg_elevated"
+                android:padding="10dp"
                 android:textColor="@color/text_secondary"
                 android:textSize="12sp"
                 android:visibility="gone" />
         </LinearLayout>
 
-        <!-- Telegram Bot Bridge Card -->
+        <!-- Telegram App & Bot Bridge Card -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -163,39 +261,171 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="TELEGRAM BOT BRIDGE (@BotFather)"
+                android:text="2. TELEGRAM ILOVASIGA ULASH (QADAMMA-QADAM)"
                 android:textColor="@color/accent_violet"
                 android:textSize="11sp"
                 android:textStyle="bold" />
 
-            <TextView
+            <!-- Step-by-step Guide Box -->
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="Telegram orqali telefoningizga masofadan buyruq yuborish uchun bot tokenini kiriting."
+                android:layout_marginTop="8dp"
+                android:background="@drawable/bg_elevated"
+                android:orientation="vertical"
+                android:padding="12dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:lineSpacingExtra="3dp"
+                    android:text="1) Pastdagi tugma bilan @BotFather ni oching\n2) /newbot yuboring, bot nomini va username ni yozing\n3) Berilgan HTTP API Token ni nusxalab pastga joylashtiring\n4) Botni tekshiring, Telegramda /start bosing va Chat ID ni aniqlang!"
+                    android:textColor="@color/text_primary"
+                    android:textSize="12.5sp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_open_botfather"
+                        style="@style/Widget.Material3.Button.TonalButton"
+                        android:layout_width="0dp"
+                        android:layout_height="38dp"
+                        android:layout_marginEnd="6dp"
+                        android:layout_weight="1"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:text="✈️ @BotFather"
+                        android:textSize="12sp"
+                        app:backgroundTint="@color/accent_telegram_soft" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_open_my_bot"
+                        style="@style/Widget.Material3.Button.TonalButton"
+                        android:layout_width="0dp"
+                        android:layout_height="38dp"
+                        android:layout_marginStart="6dp"
+                        android:layout_weight="1"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:text="🤖 Botimni ochish"
+                        android:textSize="12sp"
+                        app:backgroundTint="@color/accent_violet_soft" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="Telegram Bot Token"
                 android:textColor="@color/text_secondary"
                 android:textSize="12sp" />
 
-            <EditText
-                android:id="@+id/et_tg_token"
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="46dp"
-                android:layout_marginTop="8dp"
+                android:layout_marginTop="4dp"
                 android:background="@drawable/bg_input_pill"
-                android:hint="123456:ABC-DEF..."
-                android:inputType="textPassword"
-                android:paddingHorizontal="14dp"
-                android:textColor="@color/text_primary"
-                android:textColorHint="@color/text_muted"
-                android:textSize="14sp" />
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="14dp"
+                android:paddingEnd="8dp">
+
+                <EditText
+                    android:id="@+id/et_tg_token"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:background="@null"
+                    android:hint="123456789:AAH..."
+                    android:inputType="textPassword"
+                    android:singleLine="true"
+                    android:textColor="@color/text_primary"
+                    android:textColorHint="@color/text_muted"
+                    android:textSize="13.5sp" />
+
+                <TextView
+                    android:id="@+id/btn_toggle_tg_vis"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:paddingHorizontal="8dp"
+                    android:paddingVertical="6dp"
+                    android:text="👁"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/btn_paste_tg_token"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_chip_soft"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="5dp"
+                    android:text="Joylashtirish"
+                    android:textColor="@color/accent_telegram"
+                    android:textSize="11sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:orientation="horizontal">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_verify_tg_bot"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="0dp"
+                    android:layout_height="40dp"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:text="Botni tekshirish"
+                    android:textSize="12sp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_detect_chat_id"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="0dp"
+                    android:layout_height="40dp"
+                    android:layout_marginStart="6dp"
+                    android:layout_weight="1"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:text="Chat ID topish"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tv_tg_test_result"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/bg_elevated"
+                android:padding="10dp"
+                android:textColor="@color/text_secondary"
+                android:textSize="12sp"
+                android:visibility="gone" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="Egasining Chat ID (ixtiyoriy — faqat siz foydalanishingiz uchun)"
+                android:textColor="@color/text_secondary"
+                android:textSize="12sp" />
 
             <EditText
                 android:id="@+id/et_tg_owner"
                 android:layout_width="match_parent"
                 android:layout_height="46dp"
-                android:layout_marginTop="8dp"
+                android:layout_marginTop="4dp"
                 android:background="@drawable/bg_input_pill"
-                android:hint="Egasining Chat ID (ixtiyoriy, xavfsizlik uchun)"
+                android:hint="Masalan: 987654321"
                 android:inputType="number"
                 android:paddingHorizontal="14dp"
                 android:textColor="@color/text_primary"
@@ -205,13 +435,21 @@
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_toggle_tg_bot"
                 android:layout_width="match_parent"
-                android:layout_height="44dp"
+                android:layout_height="46dp"
                 android:layout_marginTop="12dp"
                 android:text="Telegram Botni Ishga Tushirish"
                 app:backgroundTint="@color/accent_violet" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="💡 Bot qo'shmasdan ham ishlaydi: Telegramdagi istalgan xabarni tanlab → Ulashish (Share) → TeleAgent AI ni bosing!"
+                android:textColor="@color/text_muted"
+                android:textSize="11.5sp" />
         </LinearLayout>
 
-        <!-- Security Card (Dictator-inspired) -->
+        <!-- Security Card -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -275,7 +513,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="TeleAgent AI v1.0.0"
+                android:text="TeleAgent AI v1.2.0 • Play Protect Xavfsiz"
                 android:textColor="@color/text_primary"
                 android:textSize="14sp"
                 android:textStyle="bold" />
@@ -284,7 +522,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="Arxitektura ilhomi: FoundationAgents/OpenManus (ReAct &amp; Tool Engine), elie222/rakazo (Multi-Agent, Memory &amp; Routines), TelegramMessenger/Dictator (Telegram UX, Voice &amp; Safety Gates)."
+                android:text="Arxitektura ilhomi: FoundationAgents/OpenManus, elie222/rakazo, TelegramMessenger/Dictator."
                 android:textColor="@color/text_muted"
                 android:textSize="12sp" />
         </LinearLayout>

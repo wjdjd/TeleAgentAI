@@ -37,6 +37,10 @@ class AgentStore(context: Context) {
         get() = prefs.getString("tg_owner_chat_id", "") ?: ""
         set(value) = prefs.edit().putString("tg_owner_chat_id", value.trim()).apply()
 
+    var telegramBotUsername: String
+        get() = prefs.getString("tg_bot_username", "") ?: ""
+        set(value) = prefs.edit().putString("tg_bot_username", value.trim()).apply()
+
     var isTelegramBotRunning: Boolean
         get() = prefs.getBoolean("tg_bot_running", false)
         set(value) = prefs.edit().putBoolean("tg_bot_running", value).apply()
