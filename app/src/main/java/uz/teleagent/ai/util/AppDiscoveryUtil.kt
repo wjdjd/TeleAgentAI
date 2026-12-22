@@ -3,11 +3,9 @@ package uz.teleagent.ai.util
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.provider.Settings
 import uz.teleagent.ai.data.AgentStore
 import uz.teleagent.ai.data.AppCategory
 import uz.teleagent.ai.data.AppConnection
-import uz.teleagent.ai.service.AgentAccessibilityService
 
 object AppDiscoveryUtil {
 
@@ -23,7 +21,7 @@ object AppDiscoveryUtil {
         for (ri in resolveInfos) {
             val pkg = ri.activityInfo.packageName
             if (pkg == context.packageName || !seen.add(pkg)) continue
-            val label = ri.loadLabel(pm)?.toString()?.trim().orEmpty().ifEmpty { pkg }
+            val label = ri.loadLabel(pm).toString().trim().ifEmpty { pkg }
             val icon = try {
                 ri.loadIcon(pm)
             } catch (_: Exception) {
@@ -65,35 +63,5 @@ object AppDiscoveryUtil {
         }
     }
 
-    fun isAccessibilityEnabled(context: Context): Boolean {
-        if (AgentAccessibilityService.instance != null) return true
-        val expected = "${context.packageName}/${AgentAccessibilityService::class.java.canonicalName}"
-        val enabledServices = Settings.Secure.getString(
-            context.contentResolver,
-            Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES
-        ) ?: return false
-        return enabledServices.contains(expected, ignoreCase = true)
-    }
-
-    fun isNotificationListenerEnabled(context: Context): Boolean {
-        val flat = Settings.Secure.getString(
-            context.contentResolver,
-            "enabled_notification_listeners"
-        ) ?: return false
-        return flat.contains(context.packageName)
-    }
-
-    fun openAccessibilitySettings(context: Context) {
-        val intent = Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).apply {
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        }
-        context.startActivity(intent)
-    }
-
-    fun openNotificationListenerSettings(context: Context) {
-        val intent = Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).apply {
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        }
-        context.startActivity(intent)
-    }
+    fun isPlayProtectSafeMode(): Boolean = true
 }

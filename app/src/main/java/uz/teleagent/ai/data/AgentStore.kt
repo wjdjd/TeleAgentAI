@@ -202,10 +202,10 @@ class AgentStore(context: Context) {
     private fun defaultRoutines(): MutableList<Routine> = mutableListOf(
         Routine(
             id = "rt_morning",
-            title = "Ertalabki Xabarlar Xulosasi",
+            title = "Ertalabki Xotira va Holat Tekshiruvi",
             triggerLabel = "Har kuni • 08:30",
-            prompt = "Oxirgi Telegram va messenjer bildirishnomalarini o'qib, muhim xabarlar xulosasini tayyorla.",
-            agentId = "telegram",
+            prompt = "Tizim holatini tekshirib, ulangan ilovalar va xotiradagi muhim eslatmalarni chiqarib ber.",
+            agentId = "core",
             enabled = true
         ),
         Routine(

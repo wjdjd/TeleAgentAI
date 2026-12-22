@@ -11,10 +11,19 @@ android {
         applicationId = "uz.teleagent.ai"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    signingConfigs {
+        create("teleagentRelease") {
+            storeFile = file("/home/antigravity/teleagent-release.jks")
+            storePassword = "teleagent2026"
+            keyAlias = "teleagent"
+            keyPassword = "teleagent2026"
+        }
     }
 
     buildTypes {
@@ -24,7 +33,7 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName("teleagentRelease")
         }
         debug {
             applicationIdSuffix = ""

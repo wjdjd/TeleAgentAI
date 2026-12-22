@@ -133,7 +133,7 @@ class AgentFragment : Fragment() {
         val chips = listOf(
             "Tizim holati",
             "Ulangan ilovalar",
-            "Bildirishnomalarni o'qi",
+            "Telegramga yubor: Salom!",
             "Telegramni och",
             "Xotirani ko'r",
             "Hisobla: (125*8)+450"

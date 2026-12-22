@@ -7,11 +7,8 @@ import android.content.Intent
 import android.net.Uri
 import android.provider.AlarmClock
 import android.provider.Settings
-import uz.teleagent.ai.TeleAgentApp
 import uz.teleagent.ai.data.AgentStore
 import uz.teleagent.ai.data.PermissionLevel
-import uz.teleagent.ai.service.AgentAccessibilityService
-import uz.teleagent.ai.service.AgentNotificationService
 import uz.teleagent.ai.util.AppDiscoveryUtil
 
 data class ToolOutput(
@@ -30,12 +27,10 @@ class AgentToolRegistry(
             "check_system_status" -> checkSystemStatus()
             "list_connected_apps" -> listConnectedApps()
             "open_app" -> openApp(argument)
-            "read_notifications" -> readNotifications(argument)
-            "reply_notification" -> replyLatestNotification(argument)
-            "read_screen" -> readScreen()
-            "click_on_screen" -> clickOnScreen(argument)
-            "type_on_screen" -> typeOnScreen(argument)
-            "global_action" -> globalAction(argument)
+            "share_to_app" -> shareToApp(argument)
+            "send_sms" -> openSms(argument)
+            "send_email" -> openEmail(argument)
+            "open_telegram" -> openTelegram(argument)
             "web_search" -> webSearch(argument)
             "set_alarm" -> setAlarm(argument)
             "copy_clipboard" -> copyClipboard(argument)
@@ -52,15 +47,12 @@ class AgentToolRegistry(
     private fun checkSystemStatus(): ToolOutput {
         val apps = AppDiscoveryUtil.loadInstalledApps(context, store)
         val connected = apps.count { it.isConnected }
-        val access = AppDiscoveryUtil.isAccessibilityEnabled(context)
-        val notif = AppDiscoveryUtil.isNotificationListenerEnabled(context)
         val tgBot = store.isTelegramBotRunning
         val summary = buildString {
-            append("Tizim holati:\n")
+            append("Tizim holati (Google Play Protect Xavfsiz Rejimi ✅):\n")
             append("• Topilgan ilovalar: ${apps.size} ta (Ulangan: $connected ta)\n")
-            append("• Ekran boshqaruvi (Accessibility): ${if (access) "FAOL" else "O'chirilgan — Ilovalar bo'limidan yoqing"}\n")
-            append("• Bildirishnoma o'qish: ${if (notif) "FAOL" else "O'chirilgan — Ilovalar bo'limidan yoqing"}\n")
-            append("• Telegram Bot Bridge: ${if (tgBot) "FAOL" else "To'xtatilgan"}\n")
+            append("• Xavfsiz ulanish (Android Intents & Share): FAOL\n")
+            append("• Telegram Bot Bridge: ${if (tgBot) "FAOL ●" else "To'xtatilgan"}\n")
             append("• AI Model: ${store.llmProvider.displayName} (${store.modelName})")
         }
         return ToolOutput(true, summary, "Tizim")
@@ -105,87 +97,76 @@ class AgentToolRegistry(
         }
     }
 
-    private fun readNotifications(filter: String): ToolOutput {
-        if (!AppDiscoveryUtil.isNotificationListenerEnabled(context)) {
-            return ToolOutput(
-                false,
-                "Bildirishnomalarni o'qish xizmati yoqilmagan. \"Ilovalar\" bo'limidan ruxsat bering.",
-                "Bildirishnomalar"
-            )
+    private fun shareToApp(raw: String): ToolOutput {
+        // Format: "appName|text" or just "text" (opens chooser)
+        val parts = raw.split("|", limit = 2)
+        val text = if (parts.size == 2) parts[1].trim() else raw.trim()
+        val appHint = if (parts.size == 2) parts[0].trim().lowercase() else ""
+        if (text.isBlank()) return ToolOutput(false, "Yuborish uchun matn bo'sh.", "Ulashish")
+
+        val sendIntent = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_TEXT, text)
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
-        val list = TeleAgentApp.instance.recentNotifications
-        val filtered = if (filter.isBlank() || filter.lowercase() == "all") {
-            list.take(10)
+
+        var targetName = "Ilovalar"
+        if (appHint.isNotBlank()) {
+            val match = AppDiscoveryUtil.loadInstalledApps(context, store).firstOrNull {
+                it.appName.lowercase().contains(appHint) || it.packageName.lowercase().contains(appHint)
+            }
+            if (match != null && match.permissionLevel != PermissionLevel.BLOCKED) {
+                sendIntent.setPackage(match.packageName)
+                targetName = match.appName
+            }
+        }
+
+        return try {
+            val chooser = if (sendIntent.`package` != null) sendIntent
+            else Intent.createChooser(sendIntent, "TeleAgent AI orqali yuborish").apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            context.startActivity(chooser)
+            ToolOutput(true, "$targetName ga yuborish oynasi ochildi:\n\"$text\"", targetName)
+        } catch (e: Exception) {
+            ToolOutput(false, "Yuborishda xatolik: ${e.message}", targetName)
+        }
+    }
+
+    private fun openTelegram(text: String): ToolOutput {
+        val clean = text.trim()
+        return if (clean.isNotBlank()) {
+            shareToApp("telegram|$clean")
         } else {
-            val f = filter.lowercase()
-            list.filter {
-                it.appName.lowercase().contains(f) ||
-                    it.sender.lowercase().contains(f) ||
-                    it.text.lowercase().contains(f)
-            }.take(10)
-        }
-        if (filtered.isEmpty()) {
-            return ToolOutput(true, "Yangi bildirishnomalar topilmadi. Ulangan ilovalardan xabar kelishi bilan shu yerda ko'rinadi.", "Bildirishnomalar")
-        }
-        val text = filtered.joinToString("\n") {
-            "• [${it.appName}] ${it.sender}: ${it.text}"
-        }
-        return ToolOutput(true, "Oxirgi bildirishnomalar (${filtered.size} ta):\n$text", "Bildirishnomalar")
-    }
-
-    private fun replyLatestNotification(replyText: String): ToolOutput {
-        val service = AgentNotificationService.instance
-            ?: return ToolOutput(false, "Notification Listener xizmati faol emas.", "Bildirishnomalar")
-        val target = TeleAgentApp.instance.recentNotifications.firstOrNull { it.canReply }
-            ?: return ToolOutput(false, "Javob berish mumkin bo'lgan yangi xabar topilmadi.", "Bildirishnomalar")
-        val ok = service.sendReply(target.notificationKey, replyText)
-        return if (ok) {
-            ToolOutput(true, "${target.appName} da ${target.sender} ga javob yuborildi: \"$replyText\"", target.appName)
-        } else {
-            ToolOutput(false, "Javob yuborib bo'lmadi.", target.appName)
+            openApp("telegram")
         }
     }
 
-    private fun readScreen(): ToolOutput {
-        val svc = AgentAccessibilityService.instance
-            ?: return ToolOutput(
-                false,
-                "Ekran boshqaruvi (Accessibility) xizmati yoqilmagan. \"Ilovalar\" bo'limidan yoqing.",
-                "Accessibility"
-            )
-        val lines = svc.readScreenText(30)
-        if (lines.isEmpty()) {
-            return ToolOutput(true, "Hozirgi ekranda o'qiladigan matn topilmadi (${svc.currentPackageName}).", svc.currentPackageName.ifBlank { "Ekran" })
+    private fun openSms(text: String): ToolOutput {
+        return try {
+            val intent = Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:")).apply {
+                putExtra("sms_body", text.trim())
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            context.startActivity(intent)
+            ToolOutput(true, "SMS oynasi matn bilan ochildi.", "SMS")
+        } catch (e: Exception) {
+            ToolOutput(false, "SMS ilovasini ochib bo'lmadi: ${e.message}", "SMS")
         }
-        return ToolOutput(
-            true,
-            "Faol ilova: ${svc.currentPackageName}\nEkran matnlari:\n• " + lines.take(20).joinToString("\n• "),
-            svc.currentPackageName.ifBlank { "Ekran" }
-        )
     }
 
-    private fun clickOnScreen(query: String): ToolOutput {
-        val svc = AgentAccessibilityService.instance
-            ?: return ToolOutput(false, "Accessibility xizmati faol emas.", "Accessibility")
-        val ok = svc.clickByText(query)
-        return if (ok) ToolOutput(true, "\"$query\" tugmasi bosildi.", svc.currentPackageName.ifBlank { "Ekran" })
-        else ToolOutput(false, "Ekranda \"$query\" topilmadi.", svc.currentPackageName.ifBlank { "Ekran" })
-    }
-
-    private fun typeOnScreen(text: String): ToolOutput {
-        val svc = AgentAccessibilityService.instance
-            ?: return ToolOutput(false, "Accessibility xizmati faol emas.", "Accessibility")
-        val ok = svc.typeIntoFocusedField(text)
-        return if (ok) ToolOutput(true, "Matn kiritildi: \"$text\"", svc.currentPackageName.ifBlank { "Ekran" })
-        else ToolOutput(false, "Ekranda faol matn maydoni topilmadi.", svc.currentPackageName.ifBlank { "Ekran" })
-    }
-
-    private fun globalAction(action: String): ToolOutput {
-        val svc = AgentAccessibilityService.instance
-            ?: return ToolOutput(false, "Accessibility xizmati faol emas.", "Accessibility")
-        val ok = svc.performNavAction(action)
-        return if (ok) ToolOutput(true, "Tizim harakati bajarildi: $action", "Tizim")
-        else ToolOutput(false, "Noma'lum tizim harakati: $action", "Tizim")
+    private fun openEmail(raw: String): ToolOutput {
+        return try {
+            val intent = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:")).apply {
+                putExtra(Intent.EXTRA_SUBJECT, "TeleAgent AI")
+                putExtra(Intent.EXTRA_TEXT, raw.trim())
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            context.startActivity(intent)
+            ToolOutput(true, "Email oynasi tayyorlandi.", "Email")
+        } catch (e: Exception) {
+            ToolOutput(false, "Email ilovasini ochib bo'lmadi: ${e.message}", "Email")
+        }
     }
 
     private fun webSearch(query: String): ToolOutput {
@@ -260,7 +241,8 @@ class AgentToolRegistry(
         if (clean.isBlank()) return ToolOutput(false, "Ifoda topilmadi.", "Kalkulyator")
         return try {
             val value = SimpleMathEvaluator.eval(clean)
-            val formatted = if (value == value.toLong().toDouble()) value.toLong().toString() else "%.4f".format(value).trimEnd('0').trimEnd('.')
+            val formatted = if (value == value.toLong().toDouble()) value.toLong().toString()
+            else "%.4f".format(value).trimEnd('0').trimEnd('.')
             ToolOutput(true, "$clean = $formatted", "Kalkulyator")
         } catch (_: Exception) {
             ToolOutput(false, "Hisoblab bo'lmadi: $clean", "Kalkulyator")

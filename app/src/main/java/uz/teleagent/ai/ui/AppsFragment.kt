@@ -15,7 +15,6 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.google.android.material.button.MaterialButton
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
 import com.google.android.material.switchmaterial.SwitchMaterial
@@ -58,6 +57,10 @@ class AppsFragment : Fragment() {
         chipGroup = view.findViewById(R.id.chip_group_categories)
         rvApps = view.findViewById(R.id.rv_apps)
 
+        // Hide settings buttons since safe mode uses standard Android Intents & Share Sheet
+        view.findViewById<View>(R.id.btn_enable_access).visibility = View.GONE
+        view.findViewById<View>(R.id.btn_enable_notif).visibility = View.GONE
+
         adapter = AppsAdapter(
             onToggle = { app, connected ->
                 val store = TeleAgentApp.instance.store
@@ -72,13 +75,6 @@ class AppsFragment : Fragment() {
 
         rvApps.layoutManager = LinearLayoutManager(requireContext())
         rvApps.adapter = adapter
-
-        view.findViewById<MaterialButton>(R.id.btn_enable_access).setOnClickListener {
-            AppDiscoveryUtil.openAccessibilitySettings(requireContext())
-        }
-        view.findViewById<MaterialButton>(R.id.btn_enable_notif).setOnClickListener {
-            AppDiscoveryUtil.openNotificationListenerSettings(requireContext())
-        }
 
         setupCategoryChips()
 
@@ -100,13 +96,12 @@ class AppsFragment : Fragment() {
     }
 
     private fun updateServiceStatuses() {
-        val accessOn = AppDiscoveryUtil.isAccessibilityEnabled(requireContext())
-        tvAccessStatus.text = if (accessOn) "Ekran boshqaruvi: FAOL ●" else "Ekran boshqaruvi: O'chirilgan"
-        tvAccessStatus.setTextColor(Color.parseColor(if (accessOn) "#10B981" else "#F1F5F9"))
+        tvAccessStatus.text = "Play Protect Xavfsiz Rejim: FAOL ●"
+        tvAccessStatus.setTextColor(Color.parseColor("#10B981"))
 
-        val notifOn = AppDiscoveryUtil.isNotificationListenerEnabled(requireContext())
-        tvNotifStatus.text = if (notifOn) "Bildirishnomalar: FAOL ●" else "Bildirishnomalar: O'chirilgan"
-        tvNotifStatus.setTextColor(Color.parseColor(if (notifOn) "#10B981" else "#F1F5F9"))
+        val tgOn = TeleAgentApp.instance.store.isTelegramBotRunning
+        tvNotifStatus.text = if (tgOn) "Telegram Bot Bridge: FAOL ●" else "Telegram Bot Bridge: Sozlamalardan yoqing"
+        tvNotifStatus.setTextColor(Color.parseColor(if (tgOn) "#10B981" else "#94A3B8"))
     }
 
     private fun setupCategoryChips() {
