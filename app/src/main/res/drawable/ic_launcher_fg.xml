@@ -1,0 +1,16 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Glowing AI Paper Plane + Sparkle -->
+    <path
+        android:fillColor="#2AABEE"
+        android:pathData="M26,55 L78,34 L66,76 L51,62 L40,70 L42,57 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M42,57 L78,34 L51,62 Z" />
+    <path
+        android:fillColor="#A78BFA"
+        android:pathData="M78,21 L80,27 L86,29 L80,31 L78,37 L76,31 L70,29 L76,27 Z" />
+</vector>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">TeleAgent AI</string>
+    <string name="accessibility_service_label">TeleAgent AI Ekran Boshqaruvi</string>
+    <string name="accessibility_service_desc">TeleAgent AI ga ulangan ilovalarda tugmalarni bosish, matn kiritish va vazifalarni avtomatik bajarish uchun ruxsat beradi.</string>
+    <string name="notification_service_label">TeleAgent AI Bildirishnoma O\'qish</string>
+    <string name="nav_chat">Agent</string>
+    <string name="nav_apps">Ilovalar</string>
+    <string name="nav_routines">Rejalar</string>
+    <string name="nav_memory">Xotira</string>
+    <string name="nav_settings">Sozlamalar</string>
+</resources>
